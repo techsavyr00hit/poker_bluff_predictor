@@ -25,3 +25,42 @@ def generate(rows: int) -> pd.DataFrame:
     recent_losses = RNG.poisson(1.0, rows).clip(0, 5)
     hand_strength = RNG.beta(3.0, 2.0, rows)
 
+    # This is only a rough simulation of human betting behaviour.
+    # It gives the model a learnable pattern without pretending that this
+    # synthetic data represents a real poker population.
+    street_bonus = np.where(streets == "river", 0.20, np.where(streets == "turn", 0.08, -0.05))
+    texture_bonus = np.where(textures == "dry", 0.12, np.where(textures == "wet", -0.10, 0.0))
+    position_bonus = np.where(positions == "late", 0.10, np.where(positions == "early", -0.08, 0.0))
+
+    score = (
+        -1.4
+        + 1.8 * bluff_rate
+        + 0.75 * aggression
+        + 0.42 * np.log1p(bet_to_pot)
+        + 0.15 * previous_raises
+        + 0.12 * recent_losses
+        - 2.1 * hand_strength
+        + street_bonus
+        + texture_bonus
+        + position_bonus
+    )
+
+    probability = sigmoid(score)
+    is_bluff = RNG.binomial(1, probability)
+
+    return pd.DataFrame(
+        {
+            "street": streets,
+            "position": positions,
+            "board_texture": textures,
+            "bet_to_pot": np.round(bet_to_pot, 3),
+            "opponent_aggression": np.round(aggression, 3),
+            "historical_bluff_rate": np.round(bluff_rate, 3),
+            "previous_raises": previous_raises,
+            "recent_losses": recent_losses,
+            "estimated_hand_strength": np.round(hand_strength, 3),
+            "is_bluff": is_bluff,
+        }
+    )
+
+
