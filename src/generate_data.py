@@ -64,3 +64,22 @@ def generate(rows: int) -> pd.DataFrame:
     )
 
 
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rows", type=int, default=20000)
+    parser.add_argument("--output", default="data/poker_hands.csv")
+    args = parser.parse_args()
+
+    if args.rows < 100:
+        raise ValueError("Please generate at least 100 rows.")
+
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    df = generate(args.rows)
+    df.to_csv(output, index=False)
+    print(f"Generated {len(df)} rows -> {output}")
+    print(f"Bluff rate in dataset: {df['is_bluff'].mean():.2%}")
+
+
+if __name__ == "__main__":
+    main()
