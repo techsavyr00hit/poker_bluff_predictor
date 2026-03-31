@@ -38,3 +38,28 @@ def ask_choice(message, choices):
         print("Please choose one of the listed options.")
 
 
+def main():
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError("Model not found. Run `python src/train.py` first.")
+
+    model = joblib.load(MODEL_PATH)
+
+    print("\nOpponent Bluff Probability Engine")
+    print("Enter the current opponent situation.\n")
+
+    row = {
+        "street": ask_choice("Street", ["flop", "turn", "river"]),
+        "position": ask_choice("Opponent position", ["early", "middle", "late", "blind"]),
+        "board_texture": ask_choice("Board texture", ["dry", "semi_wet", "wet"]),
+        "bet_to_pot": ask_float("Bet as a multiple of the pot (0.15-3.0): ", 0.15, 3.0),
+        "opponent_aggression": ask_float("Opponent aggression (0-1): ", 0, 1),
+        "historical_bluff_rate": ask_float("Historical bluff rate (0-1): ", 0, 1),
+        "previous_raises": ask_int("Previous raises this hand (0-5): ", 0, 5),
+        "recent_losses": ask_int("Recent losses (0-5): ", 0, 5),
+        "estimated_hand_strength": ask_float("Estimated hand strength (0-1): ", 0, 1),
+    }
+
+
+
+if __name__ == "__main__":
+    main()
