@@ -59,6 +59,18 @@ def main():
         "estimated_hand_strength": ask_float("Estimated hand strength (0-1): ", 0, 1),
     }
 
+    x = pd.DataFrame([row])
+    probability = model.predict_proba(x)[0, 1]
+
+    print(f"\nEstimated bluff probability: {probability:.1%}")
+    if probability >= 0.70:
+        print("Interpretation: fairly high bluff probability")
+    elif probability >= 0.40:
+        print("Interpretation: uncertain / mixed situation")
+    else:
+        print("Interpretation: relatively low bluff probability")
+
+    print("\nThis is a model estimate, not a guaranteed poker decision.")
 
 
 if __name__ == "__main__":
